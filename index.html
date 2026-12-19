@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>영종·무의 주꾸미 워킹 포인트 지도 (기준 2026-12-19)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1d1d1f}
+  #map{position:absolute;inset:0}
+  #bar{position:absolute;top:10px;left:10px;right:10px;z-index:10;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+  #bar>*{pointer-events:auto}
+  #title{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:8px 12px;font-size:14px;font-weight:700;line-height:1.35}
+  #title small{display:block;font-weight:400;color:#666;font-size:12px}
+  #infoBtn{background:#fff;border:0;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:9px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  #legend{position:absolute;left:10px;bottom:10px;z-index:10;background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:8px 10px;font-size:12px;line-height:1.7}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  .pin{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;transform:translate(0,0)}
+  .pin.approx{border:2px dashed #fff;outline:2px dashed #333;outline-offset:1px}
+  .pin.sel{transform:scale(1.25);z-index:5}
+  .lv-bad{background:#d93025}.lv-cond{background:#e8710a}.lv-ok{background:#188038}.lv-unk{background:#80868b}
+  #sheet{position:absolute;z-index:20;background:#fff;box-shadow:0 -2px 14px rgba(0,0,0,.25);overflow:auto;display:none;font-size:14px;line-height:1.5}
+  @media (min-width:760px){#sheet{top:10px;right:10px;bottom:10px;width:400px;border-radius:12px}}
+  @media (max-width:759px){#sheet{left:0;right:0;bottom:0;max-height:62%;border-radius:14px 14px 0 0}}
+  #sheet .hd{position:sticky;top:0;background:#fff;padding:14px 44px 8px 16px;border-bottom:1px solid #eee}
+  #sheet .hd h2{margin:0;font-size:17px}
+  #sheet .hd .sub{color:#666;font-size:12px;margin-top:2px}
+  #sheet .x{position:absolute;right:8px;top:8px;border:0;background:#f1f3f4;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+  #sheet .bd{padding:6px 16px 18px}
+  .sec{margin-top:12px}
+  .sec h3{margin:0 0 4px;font-size:13px;color:#555;font-weight:700}
+  .nf{color:#9aa0a6}
+  .badge{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-bottom:4px}
+  .src{font-size:12px;color:#666;margin:2px 0 0 0;padding-left:16px}
+  .src li{margin:1px 0;word-break:break-all}
+  .src a{color:#1a73e8}
+  a.tel{display:inline-block;margin:3px 0;padding:7px 12px;border-radius:8px;background:#e8f0fe;color:#1967d2;font-weight:700;text-decoration:none;font-size:15px}
+  .owner{font-size:12px;color:#555;margin-left:4px}
+  .links a{display:inline-block;margin:6px 8px 0 0;font-size:13px;color:#1a73e8}
+  #about{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:14px}
+  #about .card{background:#fff;border-radius:12px;max-width:560px;max-height:90%;overflow:auto;padding:16px 18px;font-size:14px;line-height:1.6}
+  #about h2{margin:0 0 8px;font-size:17px}
+  #about ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="bar">
+  <div id="title">영종·무의 주꾸미 워킹 포인트 (블로그 24곳)<small>정보 기준일 2026-12-19 · 마커 누르면 상세</small></div>
+  <button id="infoBtn" type="button">공통 안내</button>
+</div>
+<div id="legend">
+  <div><span class="dot lv-cond"></span>제한 있음(시간·구역·현장 제지 등)</div>
+  <div><span class="dot lv-ok"></span>11~12월 낚시 후기 있음</div>
+  <div><span class="dot lv-unk"></span>현황 확인 못함</div>
+  <div><span style="display:inline-block;width:14px;height:10px;background:rgba(217,48,37,.35);border:1px solid #d93025;margin-right:5px;vertical-align:-1px"></span>하나개 갯벌 출입통제구역</div>
+  <div style="margin-top:2px"><span class="dot" style="background:#fff;outline:2px dashed #333"></span>위치=블로그 주소(카카오 장소 없음)</div>
+</div>
+<div id="sheet" role="dialog" aria-modal="false"><button class="x" type="button" aria-label="닫기">✕</button><div class="hd"></div><div class="bd"></div></div>
+<div id="about"><div class="card"><h2>공통 안내 (정보 기준일 2026-12-19)</h2>
+<ul>
+  <li><b>주꾸미 금어기 아님</b> — 주꾸미 금어기는 <b>5월 11일~8월 31일</b>이라 오늘은 해당 없음.
+    근거: 수산자원관리법 시행령 별표1 (2026.1.1. 기준), 해양수산부 2026-05-20 게시
+    (<a href="https://www.mof.go.kr/doc/ko/selectDoc.do?docSeq=66688&amp;menuSeq=1009&amp;bbsSeq=22" target="_blank" rel="noopener">해수부 공지</a>).
+    지점별 출입통제·현장 제지는 이것과 별개라서 각 마커에 따로 적음.</li>
+  <li><b>12월 조황</b> — 찾은 12월 후기(예단포 12/15 방문·12/18 게시, 삼목항 12/12 방문, 무의대교 12/8 방문·12/15 게시)에는 <b>주꾸미 조과 언급이 없음</b>.
+    망둥어·점농어·꽃게 정도. 11월엔 을왕리(11/9 영상: 평균 10마리)·하나개(11/15 게시: 일행 1마리) 주꾸미 후기 있음.</li>
+  <li><b>마커 색</b> — 초록: 11/1~12/19 날짜 있는 낚시 후기 있음 · 주황: 제한 있음(공식 고시, 현장 제지, 출입제한 영상 등) ·
+    회색: 현황 확인 못함. 빨간 영역: 하나개 갯벌 출입통제구역(인천해경 고시 제2024-2호 좌표, 야간·기상특보 때 출입 금지).</li>
+  <li><b>공통 문의</b> — 영종구청 해양수산과(담당업무: 낚시 관리 및 육성법)
+    <a href="tel:0327607474">032-760-7474</a>
+    (<a href="https://www.yeongjong.go.kr/main/ognz/list.do?srchKey=C&amp;srchVal=%EB%82%9A%EC%8B%9C" target="_blank" rel="noopener">출처</a>).</li>
+  <li><b>주소 변경</b> — 2026-07-01 행정구역 개편으로 블로그의 '인천 중구' 주소는 이제 '인천 영종구'임. 카카오맵도 영종구로 표기
+    (<a href="https://www.fnnews.com/news/202606291103573976" target="_blank" rel="noopener">파이낸셜뉴스 2026-06-29</a>).</li>
+  <li><b>원문</b> — 2025-08-28에 쓴 블로그 글
+    (<a href="https://m.blog.naver.com/PostView.naver?blogId=ironfisher&amp;logNo=223986778879" target="_blank" rel="noopener">원문 보기</a>).
+    본문의 물때·수심·주차·편의시설 설명은 검증하지 못해서 지도에 넣지 않음.</li>
+  <li><b>표시 원칙</b> — 날짜와 출처가 있는 정보만 넣고, 인용문은 2026-12-19에 원문과 대조함. 확인되지 않은 항목은 <b>'못 찾음'</b>.
+    '못 찾음'은 "문제없음"이 아니라 <b>"확인 안 됨"</b>이라는 뜻.</li>
+  <li><b>지도에 없는 것</b> — 날씨, 물때, 기상특보. 출조 당일 따로 확인할 것.</li>
+</ul>
+<p style="text-align:right;margin:10px 0 0"><button type="button" id="aboutClose">닫기</button></p></div></div>
+
+<script>
+const KAKAO_KEY = "13ed94de05d6fc0b34c2e1e2e3311ffa"; // 매물지도 프로젝트와 같은 JS 키 — 크롬에서 파일로 열 때 동작 확인
+const SPOTS = [
+ {
+  "no": 1,
+  "name": "영종도선착장",
+  "blogAddr": "인천 중구 중산동 1948-3",
+  "kakao": {
+   "id": "8021189",
+   "name": "영종도선착장",
+   "addr": "인천 영종구 중산동 1948-3"
+  },
+  "lat": 37.49253415,
+  "lng": 126.58094387,
+  "approx": false,
+  "locNote": "카카오맵 '영종도선착장' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "운영 중 — 구읍뱃터↔월미도 도선 운항(영종구 배편 안내, 동절기 단축 운항). 11/30 게시 방문 후기에 월미도행 마지막 배(5:30) 탑승 기록.",
+   "src": [
+    {
+     "t": "영종구 관광포털 배편 안내(구읍뱃터↔월미도)",
+     "url": "https://www.yeongjong.go.kr/tour/content/view.do?sn=804",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/cojs/224492467875",
+     "date": "2026-11-30"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11~12월 후기 못 찾음. 가장 최근: 10/26 방문 후기 — 구읍뱃터 방파제에서 주꾸미 2마리, 주변은 박하지·망둥어.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/foxtroting/224456213389",
+     "date": "2026-10-28"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-751-2211",
+    "owner": "세종해운 — 구읍뱃터↔월미도 도선 선사",
+    "src": {
+     "t": "인천시 누리집(세종해운 ☎)",
+     "url": "https://www.incheon.go.kr/ml_kr/MLKR030207",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 2,
+  "name": "예단포항",
+  "blogAddr": "인천 중구 운북동 1264-1",
+  "kakao": {
+   "id": "25747782",
+   "name": "예단포항",
+   "addr": "인천 영종구 운북동 1264-1"
+  },
+  "lat": 37.53153749,
+  "lng": 126.50183582,
+  "approx": false,
+  "locNote": "카카오맵 '예단포항' 장소 좌표",
+  "level": "ok",
+  "status": {
+   "text": "상시 개방·연중무휴(영종구 관광포털). 12/15 방문 후기: 선착장 끝에서 낚시하는 사람들 있음.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '예단포선착장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yeongjong/view.do?trspt_sn=174",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/dado8396/224517753692",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "12/15 방문: 선착장 끝 낚시객들 사이에서 큰 망둥어 목격 · 12/18 게시 후기(방문일 미기재): 망둥어 꽤 나옴, 작성자는 꽃게 1마리. 둘 다 주꾸미 언급 없음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/dado8396/224517753692",
+     "date": "2026-12-15"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/k_njoy/224521639956",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  "phones": []
+ },
+ {
+  "no": 3,
+  "name": "삼목항",
+  "blogAddr": "인천 중구 운서동 2827-1",
+  "kakao": {
+   "id": "1005104162",
+   "name": "삼목항 방파제",
+   "addr": "인천 영종구 운서동 2827-1"
+  },
+  "lat": 37.49989764,
+  "lng": 126.45459993,
+  "approx": false,
+  "locNote": "카카오맵 '삼목항 방파제' 장소 좌표",
+  "level": "cond",
+  "status": {
+   "text": "운영 중 — 삼목선착장 여객선(장봉도행, 세종해운). 12/12 새벽 방문 후기에 어선 정박 쪽 원투 낚시객 많음.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '삼목선착장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=155",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/oraton0/224516597923",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "restrict": {
+   "text": "12/12 방문 후기: 여객선 선착장에서 낚시하다 근무자에게 '거기서 낚시하면 안 된다'는 말을 듣고 옆 어선 정박 쪽으로 옮김. 공식 금지 고시는 못 찾음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/oraton0/224516597923",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "recent": {
+   "text": "12/12 새벽(만조) 방문: 작성자·주변 모두 조과 없음. 주꾸미 언급 없음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/oraton0/224515822326",
+     "date": "2026-12-14"
+    },
+    {
+     "t": "같은 작성자 후기",
+     "url": "https://m.blog.naver.com/oraton0/224516597923",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-751-2211",
+    "owner": "세종해운 — 삼목선착장 여객선 선사(영종구 관광포털 문의 번호)",
+    "src": {
+     "t": "영종구 관광포털 '삼목선착장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=155",
+     "date": ""
+    }
+   },
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 항포구 '삼목항' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 4,
+  "name": "왕산교 하부",
+  "blogAddr": "인천 중구 운서동 2833-3",
+  "kakao": {
+   "id": "23120183",
+   "name": "왕산교",
+   "addr": "인천 영종구 운서동 2833-2"
+  },
+  "lat": 37.47121191,
+  "lng": 126.37326477,
+  "approx": false,
+  "locNote": "카카오맵 '왕산교' 좌표 (블로그 주소 2833-3의 지번 좌표는 약 3km 떨어진 주차장이라 사용 안 함)",
+  "level": "cond",
+  "status": null,
+  "restrict": {
+   "text": "11/27 현장 영상(솔저파파TV) 설명·챕터에 '왕산교 출입제한'. 누가·어디를·언제까지 막는지는 못 찾음.",
+   "src": [
+    {
+     "t": "현장 영상(유튜브), 11/27 촬영",
+     "url": "https://www.youtube.com/watch?v=xqSUGOqhIBw",
+     "date": "2026-11-28"
+    }
+   ]
+  },
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 5,
+  "name": "왕산마리나항",
+  "blogAddr": "인천 중구 을왕동 980-1",
+  "kakao": {
+   "id": "2056369070",
+   "name": "왕산마리나항",
+   "addr": "인천 영종구 을왕동 980-1"
+  },
+  "lat": 37.45665842,
+  "lng": 126.35722177,
+  "approx": false,
+  "locNote": "카카오맵 '왕산마리나항' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "마리나 운영 중 — 11/15 방문 후기(유료주차 30분 1,000원·1일 최대 20,000원, 선상낚시 출항). 마리나 안 도보낚시 허용 여부는 못 찾음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/imissyoo_/224479692169",
+     "date": "2026-11-16"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": [
+   {
+    "num": "032-202-9960",
+    "owner": "왕산마리나 — 카카오맵 장소 등록 번호",
+    "src": {
+     "t": "카카오맵 '왕산마리나'",
+     "url": "https://place.map.kakao.com/22875704",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 6,
+  "name": "왕산해수욕장",
+  "blogAddr": "인천 중구 을왕동 810-204",
+  "kakao": {
+   "id": "8485371",
+   "name": "왕산해수욕장",
+   "addr": "인천 영종구 을왕동 810-201"
+  },
+  "lat": 37.4556895,
+  "lng": 126.36970193,
+  "approx": false,
+  "locNote": "카카오맵 '왕산해수욕장' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "상시 개방·연중무휴, 입장료 무료(영종구 관광포털). 10~12월 방문 후기는 못 찾음.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '왕산해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=123",
+     "date": ""
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": [
+   {
+    "num": "032-760-8874",
+    "owner": "영종구 관광포털 '왕산해수욕장' 문의 번호(부서명 표기 없음)",
+    "src": {
+     "t": "영종구 관광포털 '왕산해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=123",
+     "date": ""
+    }
+   },
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 해수욕장 '왕산' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 7,
+  "name": "을왕리선착장",
+  "blogAddr": "인천 중구 을왕동 773-27",
+  "kakao": {
+   "id": "25973562",
+   "name": "을왕리선착장",
+   "addr": "인천 영종구 을왕동"
+  },
+  "lat": 37.44809724,
+  "lng": 126.36928196,
+  "approx": false,
+  "locNote": "카카오맵 '을왕리선착장' 장소 좌표",
+  "level": "ok",
+  "status": {
+   "text": "11월 후기 2건: 선착장에서 낚시함(11/11 게시 후기엔 '낚시하는 분들이 많더라'고 적음).",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/kimii712/224473497802",
+     "date": "2026-11-11"
+    },
+    {
+     "t": "방문 후기(네이버 블로그), 11/20 방문",
+     "url": "https://m.blog.naver.com/0307gksmf/224485644092",
+     "date": "2026-11-21"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/11 게시 후기: 낚시객 많았고 옆에서 주꾸미 잡는 사람들 있었음(작성자는 꽝) · 11/20 방문: 바람·파도 때문에 몇 번 던지고 철수.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/kimii712/224473497802",
+     "date": "2026-11-11"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/0307gksmf/224485644092",
+     "date": "2026-11-21"
+    }
+   ]
+  },
+  "phones": []
+ },
+ {
+  "no": 8,
+  "name": "을왕리해수욕장",
+  "blogAddr": "인천 중구 을왕동 717-12",
+  "kakao": {
+   "id": "9320981",
+   "name": "을왕리해수욕장",
+   "addr": "인천 영종구 을왕동"
+  },
+  "lat": 37.446292,
+  "lng": 126.37273704,
+  "approx": false,
+  "locNote": "카카오맵 '을왕리해수욕장' 장소 좌표",
+  "level": "ok",
+  "status": {
+   "text": "상시 개방·연중무휴(영종구 관광포털). 11월 방문·낚시 기록 있음.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '을왕리해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=119",
+     "date": ""
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/9 유튜브 현장 조황: '을왕리 주꾸미 평균 10마리 정도'(정확한 지점 미기재) · 11/20 방문: 데크 너머 을왕리 갯바위에서 루어, 꽝 · 11/27 현장 영상 챕터: 해수욕장 데크·썬카페 포인트·산너머 갯바위.",
+   "src": [
+    {
+     "t": "유튜브 조황 영상",
+     "url": "https://www.youtube.com/watch?v=--8W540ZByA",
+     "date": "2026-11-09"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/0307gksmf/224485644092",
+     "date": "2026-11-21"
+    },
+    {
+     "t": "현장 영상(유튜브), 11/27 촬영",
+     "url": "https://www.youtube.com/watch?v=xqSUGOqhIBw",
+     "date": "2026-11-28"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-832-3031",
+    "owner": "인천종합관광안내소 — 영종구 관광포털 '을왕리해수욕장' 문의처",
+    "src": {
+     "t": "영종구 관광포털 '을왕리해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=119",
+     "date": ""
+    }
+   },
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 해수욕장 '을왕' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 9,
+  "name": "선녀바위해수욕장",
+  "blogAddr": "인천 중구 을왕동 678-188",
+  "kakao": {
+   "id": "12644123",
+   "name": "선녀바위해변",
+   "addr": "인천 영종구 을왕동 678-188"
+  },
+  "lat": 37.43947594,
+  "lng": 126.37870819,
+  "approx": false,
+  "locNote": "카카오맵 '선녀바위해변' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "상시 개방·연중무휴(영종구 관광포털). 12/15 게시 방문 후기: 해변과 선녀바위 주차장(무료) 이용.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '선녀바위해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=121",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/sleepeng/224517624747",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11~12월 도보낚시 후기 못 찾음. 가장 최근: 10/17 선녀바위 뒤 갯바위 낚시 후기(꽝).",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/hjkim0522/224492179518",
+     "date": "2026-11-25"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-832-3031",
+    "owner": "인천종합관광안내소 — 영종구 관광포털 '선녀바위해수욕장' 문의처",
+    "src": {
+     "t": "영종구 관광포털 '선녀바위해수욕장'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=121",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 10,
+  "name": "거북바위",
+  "blogAddr": "인천 중구 을왕동 1026",
+  "kakao": {
+   "id": "8020798",
+   "name": "거북바위",
+   "addr": "인천 영종구 을왕동 1026"
+  },
+  "lat": 37.43753428,
+  "lng": 126.37956718,
+  "approx": false,
+  "locNote": "카카오맵 '거북바위' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "11/27 현장 영상 챕터 '거북바위 바다낚시터 완공 직전' — 낚시 시설 공사 중이었음. 개장일·이용 조건은 못 찾음.",
+   "src": [
+    {
+     "t": "현장 영상(유튜브), 11/27 촬영",
+     "url": "https://www.youtube.com/watch?v=xqSUGOqhIBw",
+     "date": "2026-11-28"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 11,
+  "name": "용엄사 갯바위",
+  "blogAddr": "인천 중구 마시란로 245-71",
+  "kakao": {
+   "id": "12821745",
+   "name": "용엄사",
+   "addr": "인천 영종구 덕교동 778-2"
+  },
+  "lat": 37.43675473,
+  "lng": 126.40386704,
+  "approx": true,
+  "locNote": "카카오맵 '용엄사'(사찰) 좌표 = 블로그 주소 위치. '갯바위' 자체는 카카오 장소 없음",
+  "level": "cond",
+  "status": {
+   "text": "사찰(용엄사)은 2026년 방문 후기 있음. 사찰 앞 갯바위 출입 가능 여부는 못 찾음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/volcanon717/224379747299",
+     "date": "2026-08-15"
+    }
+   ]
+  },
+  "restrict": {
+   "text": "8/15 방문 후기: 사찰 쪽 바닷가로 내려가는 길이 '군사지역'이고 방송이 나옴. 무엇이 금지되는지는 확인 못함.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/volcanon717/224379747299",
+     "date": "2026-08-15"
+    }
+   ]
+  },
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 12,
+  "name": "잠진교 하부",
+  "blogAddr": "인천 중구 덕교동 103-11",
+  "kakao": {
+   "id": "2146005213",
+   "name": "잠진교",
+   "addr": "인천 영종구 덕교동 103-16"
+  },
+  "lat": 37.4207381,
+  "lng": 126.41624889,
+  "approx": false,
+  "locNote": "카카오맵 '잠진교' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "잠진교 위 데크길 도보 통행 확인(11/24 게시 후기). 다리 아래 진입 가능 여부는 못 찾음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/utred/224490350218",
+     "date": "2026-11-24"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 13,
+  "name": "무의대교 하부",
+  "blogAddr": "인천 중구 덕교동 산 101",
+  "kakao": {
+   "id": "388525521",
+   "name": "무의대교",
+   "addr": "인천 영종구 무의동 산 4"
+  },
+  "lat": 37.41472804,
+  "lng": 126.41036854,
+  "approx": false,
+  "locNote": "카카오맵 '무의대교' 좌표 (블로그 주소 덕교동 산 101은 카카오에서 '잠진도'(섬))",
+  "level": "ok",
+  "status": {
+   "text": "11~12월 낚시 후기 4건. 위치가 적힌 후기는 모두 무의도 쪽(무의대교 공영주차장·다리 밑 작은 선착장, 무의동 298-3).",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/foxtroting/224493692065",
+     "date": "2026-11-26"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nodoubt1978/224481421657",
+     "date": "2026-11-18"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/9 원투: 작은 점농어 · 11/26 게시: 쭈갑채비로 꽝, 주변도 조과 없음 · 12/8 밤 루어: 꽝 · 12/15 게시(월요일 저녁 만조): 석축에서 점농어 1마리 방생. 4건 모두 주꾸미 조과 없음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/9 방문",
+     "url": "https://m.blog.naver.com/nodoubt1978/224481421657",
+     "date": "2026-11-18"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/foxtroting/224493692065",
+     "date": "2026-11-26"
+    },
+    {
+     "t": "방문 후기(네이버 블로그), 12/8 방문",
+     "url": "https://m.blog.naver.com/minichiz/224519782841",
+     "date": "2026-12-17"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/lovesoo8361/224517090579",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "phones": []
+ },
+ {
+  "no": 14,
+  "name": "큰무리선착장",
+  "blogAddr": "인천 중구 무의동 298-9",
+  "kakao": {
+   "id": "26089406",
+   "name": "큰무리선착장",
+   "addr": "인천 영종구 무의동"
+  },
+  "lat": 37.41010957,
+  "lng": 126.41455575,
+  "approx": false,
+  "locNote": "카카오맵 '큰무리선착장' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "11/15 방문 후기: 선착장 앞 공용주차장 이용. 실미도 쪽 해안 데크길은 파손으로 출입통제 중이었음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/15 방문",
+     "url": "https://m.blog.naver.com/01chy/224483800043",
+     "date": "2026-11-19"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11~12월 후기 못 찾음. 10월 후기: 10/23 방파제에서 대부분 주꾸미 낚시(서대·광어·주꾸미·망둥어 잡는 것 목격), 10/24 주꾸미 조과.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nogada-mr_so/224448197173",
+     "date": "2026-10-23"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nodoubt1978/224451947073",
+     "date": "2026-10-24"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 '관할 내 무의도' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 15,
+  "name": "광명항",
+  "blogAddr": "인천 중구 무의동 9-19",
+  "kakao": {
+   "id": "25039898",
+   "name": "광명항",
+   "addr": "인천 영종구 무의동"
+  },
+  "lat": 37.37474807,
+  "lng": 126.43657491,
+  "approx": false,
+  "locNote": "카카오맵 '광명항' 장소 좌표",
+  "level": "ok",
+  "status": {
+   "text": "이용 가능 — 11~12월 방문 후기 있음. 인천시 어항 현황상 '광명'은 영종구 지방어항.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/hook032/224516956548",
+     "date": "2026-12-15"
+    },
+    {
+     "t": "인천시 어항시설 현황",
+     "url": "https://www.incheon.go.kr/ocean/OC020301",
+     "date": ""
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/9: 광명항 옆 인도교 밑 갯바위에서 루어 시도(조과 언급 없음) · 12월 주말(12/15 게시): 무의도–소무의도 사이 바닷가에 낚시객 목격.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/9 방문",
+     "url": "https://m.blog.naver.com/nodoubt1978/224481421657",
+     "date": "2026-11-18"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/hook032/224516956548",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 항포구 '광명'(원문 '광명함') 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 16,
+  "name": "소무의항",
+  "blogAddr": "인천 중구 무의동 998-12",
+  "kakao": null,
+  "lat": 37.3729728331745,
+  "lng": 126.440604687599,
+  "approx": true,
+  "locNote": "카카오맵에 '소무의항' 없음 — 블로그 주소(무의동 998-12) 지번 좌표. 근처에 카카오 '소무의도 관광안내소'(998-1)",
+  "level": "unk",
+  "status": {
+   "text": "카카오맵에 '소무의항' 없음. 인천시 어항 현황에 '소무의'가 영종구 어촌정주어항으로 있으나 위치 표기가 없어 블로그 주소와 같은 곳인지 확인 못함. 소무의도는 12월 방문 후기에 광명항에서 걸어서 건너감.",
+   "src": [
+    {
+     "t": "인천시 어항시설 현황",
+     "url": "https://www.incheon.go.kr/ocean/OC020301",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/hook032/224516956548",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 17,
+  "name": "몽여해변",
+  "blogAddr": "인천 중구 무의동 849-8",
+  "kakao": {
+   "id": "1408301206",
+   "name": "몽여해변",
+   "addr": "인천 영종구 무의동"
+  },
+  "lat": 37.37316897,
+  "lng": 126.44557592,
+  "approx": false,
+  "locNote": "카카오맵 '몽여해변' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "접근 가능 — 12/16 몽여해변 일대 정화활동 보도.",
+   "src": [
+    {
+     "t": "뉴스(K글로벌뉴스)",
+     "url": "https://www.kglobalnews.com/news/articleView.html?idxno=34579",
+     "date": "2026-12-17"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11~12월 후기 못 찾음. 가장 최근: 10/23 방문 — 낚시객 꽤 있었음, 작성자 꽝.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nodoubt1978/224454924012",
+     "date": "2026-10-27"
+    }
+   ]
+  },
+  "phones": []
+ },
+ {
+  "no": 18,
+  "name": "명사의해변",
+  "blogAddr": "인천 중구 무의동 1016",
+  "kakao": {
+   "id": "1527186795",
+   "name": "명사의해변",
+   "addr": "인천 영종구 무의동 1016"
+  },
+  "lat": 37.37103268,
+  "lng": 126.44462075,
+  "approx": false,
+  "locNote": "카카오맵 '명사의해변' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "접근 가능 — 12/15 게시 후기: 광명항 주차 후 소무의도 둘레길로 명사의 해변까지 걸음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/speedx66/224517588238",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 19,
+  "name": "덕점방파제",
+  "blogAddr": "인천 중구 무의동 22-14",
+  "kakao": {
+   "id": "881213065",
+   "name": "덕점방파제",
+   "addr": "인천 영종구 무의동 22-14"
+  },
+  "lat": 37.37122603,
+  "lng": 126.43465299,
+  "approx": false,
+  "locNote": "카카오맵 '덕점방파제' 장소 좌표",
+  "level": "ok",
+  "status": {
+   "text": "접근 가능 — 11/9 방문 후기(방파제 옆 갯바위에서 낚시).",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/9 방문",
+     "url": "https://m.blog.naver.com/nodoubt1978/224481421657",
+     "date": "2026-11-18"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/9: 덕점방파제 옆 갯바위에서 루어(1시간 계획), 조과 언급 없음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/9 방문",
+     "url": "https://m.blog.naver.com/nodoubt1978/224481421657",
+     "date": "2026-11-18"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 '관할 내 무의도' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 20,
+  "name": "하나개해수욕장",
+  "blogAddr": "인천 중구 무의동 산 189",
+  "kakao": {
+   "id": "8127855",
+   "name": "하나개해수욕장",
+   "addr": "인천 영종구 무의동 산 189"
+  },
+  "lat": 37.3848327,
+  "lng": 126.40985183,
+  "approx": false,
+  "locNote": "카카오맵 '하나개해수욕장' 장소 좌표",
+  "level": "cond",
+  "status": {
+   "text": "운영 중 — 11~12월 방문 후기 다수(해변·해안데크길). 11월 후기 기준 주차 30분 400원·1일 4,000원.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/hook032/224516956548",
+     "date": "2026-12-15"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nodoubt1978/224473780471",
+     "date": "2026-11-12"
+    }
+   ]
+  },
+  "restrict": {
+   "text": "인천해양경찰서 고시 제2024-2호: 하나개해수욕장 갯벌 일부(해상탐방로 끝단 부분)는 출입통제구역. 야간(일몰 후 30분~일출 전 30분)과 주의보 이상 기상특보 발효 시 모든 갯벌활동객 출입 금지(단순 출입 포함). 위반 시 과태료 1차 20만·2차 50만·3차 100만원. 지도에 빨간 영역으로 표시.",
+   "src": [
+    {
+     "t": "인천해양경찰서 고시 제2024-2호(첨부 PDF)",
+     "url": "https://www.kcg.go.kr/inchoncgs/na/ntt/selectNttInfo.do?nttSn=57200",
+     "date": "2024-10-14"
+    }
+   ]
+  },
+  "recent": {
+   "text": "11/15 게시 후기: 일행이 주꾸미 1마리, 주변 낚시객들은 '오늘 다들 못 잡았다' · 11/18 게시 후기: 낚시객 많았고 광어 노린다고 함. 12월 조황 후기는 못 찾음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/yu_yu_s2-/224478230092",
+     "date": "2026-11-15"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/wind_power/224481737257",
+     "date": "2026-11-18"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-751-8833",
+    "owner": "하나개해수욕장 문의처 — 한국관광공사 열린관광지 표기(카카오맵도 같은 번호)",
+    "src": {
+     "t": "한국관광공사 열린관광지",
+     "url": "https://access.visitkorea.or.kr/opentour/detail.do?cotId=c42cc67f-0528-4870-8352-3de12b2590d7",
+     "date": "2025-10-14"
+    }
+   },
+   {
+    "num": "032-650-2348",
+    "owner": "인천해경 해양안전과 안전관리계 — 출입통제구역 고시의 문의처",
+    "src": {
+     "t": "인천해양경찰서 고시 제2024-2호",
+     "url": "https://www.kcg.go.kr/inchoncgs/na/ntt/selectNttInfo.do?nttSn=57200",
+     "date": "2024-10-14"
+    }
+   },
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 해수욕장 '하나개' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 21,
+  "name": "실미해수욕장",
+  "blogAddr": "인천 중구 무의동 768-29",
+  "kakao": {
+   "id": "8102396",
+   "name": "실미도 자연발생유원지",
+   "addr": "인천 영종구 무의동 768-5"
+  },
+  "lat": 37.40340929,
+  "lng": 126.40294768,
+  "approx": false,
+  "locNote": "카카오맵 '실미도 자연발생유원지'(분류: 해수욕장,해변) 좌표, 블로그 주소와 약 150m",
+  "level": "ok",
+  "status": {
+   "text": "12월 현재 운영 중(사유지 유원지, 유료) — 대인 2,000원·소인 1,000원·주차 3,000원. 1~2월은 후기마다 다름: 현장 안내판 사진 '1~2월 운영하지 않음' / 다른 후기 '1·2월은 차량 출입 금지, 도보 진입 가능'.",
+   "src": [
+    {
+     "t": "방문 후기(현장 안내판 사진)",
+     "url": "https://m.blog.naver.com/ksyai/224503051853",
+     "date": "2026-12-03"
+    },
+    {
+     "t": "방문 후기(네이버 블로그), 11/30~12/1 방문",
+     "url": "https://m.blog.naver.com/nice60133/224500316298",
+     "date": "2026-12-01"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": {
+   "text": "11/26 방문: 바위 너머 해안에 낚시객 있음 · 11/30 밤: 유원지에서 원투(조과 미기재). 주꾸미 언급 없음.",
+   "src": [
+    {
+     "t": "방문 후기(네이버 블로그), 11/26 방문",
+     "url": "https://m.blog.naver.com/jskoo88/224495695294",
+     "date": "2026-11-28"
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/nice60133/224500316298",
+     "date": "2026-12-01"
+    }
+   ]
+  },
+  "phones": [
+   {
+    "num": "032-752-4466",
+    "owner": "실미유원지 — 카카오맵 '실미유원지'·'실미도 자연발생유원지' 등록 번호",
+    "src": {
+     "t": "카카오맵 '실미유원지'",
+     "url": "https://place.map.kakao.com/26121040",
+     "date": ""
+    }
+   },
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 공식 소개에 관할 해수욕장 '실미' 명시",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 22,
+  "name": "거잠포선착장",
+  "blogAddr": "인천 중구 운서동 2855-2",
+  "kakao": {
+   "id": "22809098",
+   "name": "거잠포선착장",
+   "addr": "인천 영종구 운서동 2855-2"
+  },
+  "lat": 37.42149499,
+  "lng": 126.42563759,
+  "approx": false,
+  "locNote": "카카오맵 '거잠포선착장' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "상시 개방·입장료 무료(영종구 관광포털). 12/18 게시 일출 방문 후기.",
+   "src": [
+    {
+     "t": "영종구 관광포털 '거잠포해변(선착장)'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=144",
+     "date": ""
+    },
+    {
+     "t": "방문 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/jhs86589/224522051009",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": [
+   {
+    "num": "032-650-2224",
+    "owner": "인천해경 하늘바다파출소 — 선착장과 같은 주소(영종구 잠진도길 11)",
+    "src": {
+     "t": "인천해양경찰서 파출소 안내",
+     "url": "https://www.kcg.go.kr/inchoncgs/cm/cntnts/cntntsView.do?mi=2507&cntntsId=150",
+     "date": ""
+    }
+   },
+   {
+    "num": "032-760-7497",
+    "owner": "영종구 관광포털 '거잠포해변(선착장)' 문의 번호(부서명 표기 없음)",
+    "src": {
+     "t": "영종구 관광포털 '거잠포해변(선착장)'",
+     "url": "https://www.yeongjong.go.kr/tour/regional_tour/yongyoo/view.do?trspt_sn=144",
+     "date": ""
+    }
+   }
+  ]
+ },
+ {
+  "no": 23,
+  "name": "신불포구",
+  "blogAddr": "인천 중구 운서동 2854-2",
+  "kakao": {
+   "id": "1659868175",
+   "name": "신불포구",
+   "addr": "인천 영종구 운서동 2854-2"
+  },
+  "lat": 37.4446739,
+  "lng": 126.48479482,
+  "approx": false,
+  "locNote": "카카오맵 '신불포구' 장소 좌표",
+  "level": "unk",
+  "status": {
+   "text": "10/25 현장 비치코밍 행사 후기 있음(11~12월 방문 기록 못 찾음). 영종구 공고 제2026-2003호(12/11): 신불·을왕 어항 지정 관련 전략환경영향평가 공고.",
+   "src": [
+    {
+     "t": "행사 후기(네이버 블로그)",
+     "url": "https://m.blog.naver.com/mhccjw/224453257871",
+     "date": "2026-10-25"
+    },
+    {
+     "t": "영종구 공고 제2026-2003호",
+     "url": "https://www.yeongjong.go.kr/main/pst/view.do?pst_id=mn_pub_ntc&pst_sn=338886",
+     "date": "2026-12-11"
+    }
+   ]
+  },
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ },
+ {
+  "no": 24,
+  "name": "중산동방파제",
+  "blogAddr": "인천 중구 중산동 1967-1",
+  "kakao": {
+   "id": "1329481562",
+   "name": "중산방파제",
+   "addr": "인천 영종구 중산동 1967-1"
+  },
+  "lat": 37.48204785,
+  "lng": 126.56781379,
+  "approx": false,
+  "locNote": "카카오맵 '중산방파제' 장소 좌표",
+  "level": "unk",
+  "status": null,
+  "restrict": null,
+  "recent": null,
+  "phones": []
+ }
+];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? esc(u) : '';
+const LV = {bad:['낚시·출입 불가 확인','#d93025'], cond:['제한 있음','#e8710a'], ok:['11~12월 낚시 후기 있음','#188038'], unk:['현황 확인 못함','#80868b']};
+// 모든 지점 공통 문의처 (영종구청 담당업무안내, 2026-12-19 확인)
+const COMMON_PHONES = [{num:'032-760-7474', owner:'영종구청 해양수산과 — 담당업무에 "낚시 관리 및 육성법 관련 업무"', src:{t:'영종구청 담당업무안내', url:'https://www.yeongjong.go.kr/main/ognz/list.do?srchKey=C&srchVal=%EB%82%9A%EC%8B%9C', date:''}}];
+// 인천해양경찰서 고시 제2024-2호 출입통제구역 꼭짓점(①~⑤, 도분초 → 십진수)
+const HANAGAE_ZONE = [[37.375278,126.405833],[37.372778,126.407222],[37.366389,126.413056],[37.361389,126.392778],[37.374722,126.389444]];
+const NF = '<span class="nf">못 찾음</span>';
+
+function srcList(src) {
+  if (!src || !src.length) return '';
+  return '<ul class="src">' + src.map(s => {
+    const u = safeUrl(s.url);
+    const label = esc(s.t) + (s.date ? ' · ' + esc(s.date) : '');
+    return '<li>' + (u ? `<a href="${u}" target="_blank" rel="noopener">${label}</a>` : label) + '</li>';
+  }).join('') + '</ul>';
+}
+function block(title, item) {
+  return `<div class="sec"><h3>${esc(title)}</h3>` +
+    (item && item.text ? `<div>${esc(item.text)}</div>${srcList(item.src)}` : NF) + '</div>';
+}
+function render(s) {
+  const lv = LV[s.level] || LV.unk;
+  const kakaoLine = s.kakao ? `카카오맵: ${esc(s.kakao.name)} · ${esc(s.kakao.addr)}` : '카카오맵: 같은 이름 장소 못 찾음';
+  sheet.querySelector('.hd').innerHTML =
+    `<h2>${s.no}. ${esc(s.name)}</h2><div class="sub">${kakaoLine}</div>` +
+    `<div class="sub">블로그 주소: ${esc(s.blogAddr)} · 위치 근거: ${esc(s.locNote)}</div>`;
+  const tel = p => `<div><a class="tel" href="tel:${esc(String(p.num).replace(/[^0-9+]/g, ''))}">📞 ${esc(p.num)}</a><span class="owner">${esc(p.owner)}</span>${srcList(p.src ? [p.src] : [])}</div>`;
+  const phones = ((s.phones || []).length ? s.phones.map(tel).join('') : NF + '<div class="owner" style="margin:2px 0 0">이 지점 번호는 못 찾음</div>') +
+    '<h3 style="margin:10px 0 2px;font-size:12px;color:#777">공통 문의</h3>' + COMMON_PHONES.map(tel).join('');
+  const links = [];
+  if (s.kakao && s.kakao.id) links.push(`<a href="https://place.map.kakao.com/${encodeURIComponent(s.kakao.id)}" target="_blank" rel="noopener">카카오맵 장소 페이지</a>`);
+  links.push(`<a href="https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}" target="_blank" rel="noopener">길찾기</a>`);
+  sheet.querySelector('.bd').innerHTML =
+    `<span class="badge" style="background:${lv[1]}">${lv[0]}</span>` +
+    block('운영·출입 현황', s.status) +
+    block('낚시 제한(금지구역·출입통제 등)', s.restrict) +
+    block('최근 낚시 후기', s.recent) +
+    `<div class="sec"><h3>전화</h3>${phones}</div>` +
+    `<div class="links">${links.join('')}</div>`;
+  sheet.style.display = 'block';
+  sheet.scrollTop = 0;
+}
+
+const sheet = document.getElementById('sheet');
+sheet.querySelector('.x').onclick = () => { sheet.style.display = 'none'; document.querySelectorAll('.pin.sel').forEach(e => e.classList.remove('sel')); };
+const about = document.getElementById('about');
+document.getElementById('infoBtn').onclick = () => about.style.display = 'flex';
+document.getElementById('aboutClose').onclick = () => about.style.display = 'none';
+about.onclick = e => { if (e.target === about) about.style.display = 'none'; };
+
+const sdk = document.createElement('script');
+sdk.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KAKAO_KEY + '&autoload=false';
+sdk.onerror = () => { document.getElementById('map').innerHTML = '<p style="padding:80px 20px;text-align:center">카카오 지도를 불러오지 못했습니다. 인터넷 연결을 확인하고 크롬으로 다시 열어 주세요.</p>'; };
+sdk.onload = () => kakao.maps.load(() => {
+  const map = new kakao.maps.Map(document.getElementById('map'), { center: new kakao.maps.LatLng(37.44, 126.46), level: 9 });
+  const bounds = new kakao.maps.LatLngBounds();
+  SPOTS.forEach(s => {
+    const pos = new kakao.maps.LatLng(s.lat, s.lng);
+    bounds.extend(pos);
+    const el = document.createElement('div');
+    el.className = `pin lv-${LV[s.level] ? s.level : 'unk'}${s.approx ? ' approx' : ''}`;
+    el.textContent = s.no;
+    el.title = s.name;
+    el.onclick = () => { document.querySelectorAll('.pin.sel').forEach(e => e.classList.remove('sel')); el.classList.add('sel'); render(s); };
+    new kakao.maps.CustomOverlay({ map, position: pos, content: el, yAnchor: 0.5, xAnchor: 0.5, clickable: true });
+  });
+  new kakao.maps.Polygon({ map, path: HANAGAE_ZONE.map(([a, b]) => new kakao.maps.LatLng(a, b)),
+    strokeWeight: 2, strokeColor: '#d93025', strokeOpacity: 0.9, fillColor: '#d93025', fillOpacity: 0.3 });
+  map.setBounds(bounds);
+});
+document.head.appendChild(sdk);
+</script>
+</body>
+</html>
